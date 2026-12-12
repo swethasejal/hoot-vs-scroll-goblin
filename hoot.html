@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hoot: read to unlock</title>
+<meta name="claude:search" content="A focus app prototype with an owl mascot called Hoot. You earn screen time by reading: a reading timer fills a credit balance, distracting apps like Instagram and YouTube are locked behind silly dares (tongue twisters, quick maths, catching a moving owl), and you can spend credit, beg for mercy or give up. Includes a Scroll Goblin boss fight, a levelling owl with hats, sticker collecting, a reading leaderboard and motivational quotes. Like a screen time blocker or habit tracker; light and dark themes.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--g1:#ffd9ef;--g2:#cdeeff;--bg:#f1f5ff;--card:#fff;--ink:#12253f;--muted:#5d6f8c;--line:#d9e2f7;--acc:#4f6bff;--ok:#1fa97a;--warn:#e8622c;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g1:#3a1d5c;--g2:#0f4a6b;--bg:#0f1830;--card:#192544;--ink:#eaf0ff;--muted:#a3b4d6;--line:#2c3c66;--acc:#8ea2ff;--ok:#4fd8a6;--warn:#ff9a6c;--on:#0f1830}}
+:root[data-theme="dark"]{--g1:#3a1d5c;--g2:#0f4a6b;--bg:#0f1830;--card:#192544;--ink:#eaf0ff;--muted:#a3b4d6;--line:#2c3c66;--acc:#8ea2ff;--ok:#4fd8a6;--warn:#ff9a6c;--on:#0f1830}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 15% 0,var(--g1),transparent 45%),radial-gradient(circle at 95% 15%,var(--g2),transparent 40%),var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4}
+main{max-width:32rem;margin:0 auto;padding:1rem 1rem 3rem}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{display:flex;align-items:center;gap:.8rem}
+#owl{width:84px;flex:none;animation:bob 2.4s ease-in-out infinite}
+h1{margin:0;font-size:2.1rem;font-weight:900;background:linear-gradient(90deg,var(--acc),#ff4fa3);-webkit-background-clip:text;background-clip:text;color:transparent}
+#say{margin:.1rem 0 0;color:var(--muted)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:1.2rem;padding:1rem;margin-top:1rem;box-shadow:4px 4px 0 var(--line)}
+.card h2{margin:0 0 .6rem;font-size:1.1rem}
+.quote{background:linear-gradient(135deg,var(--acc),var(--ok));color:var(--on);border:0}
+.quote p{margin:0;font-size:1.15rem;font-weight:700}
+.quote button{margin-top:.6rem;background:none;border:2px solid currentColor;border-radius:2rem;padding:.2rem .8rem;color:inherit}
+.big{font-size:2.6rem;font-weight:800;font-variant-numeric:tabular-nums;text-align:center;margin:.2rem 0}
+.bar{height:.8rem;background:var(--line);border-radius:1rem;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .4s}
+.btn{border:0;border-radius:2rem;padding:.65rem 1.3rem;background:var(--acc);color:var(--on);font-weight:700}
+.btn.alt{background:none;border:2px solid var(--line);color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.center{justify-content:center;margin-top:.8rem}
+.small{color:var(--muted);font-size:.88rem}
+.app{display:flex;align-items:center;gap:.6rem;padding:.5rem 0;border-top:1px dashed var(--line)}
+.app:first-of-type{border-top:0}
+.app .n{flex:1}.app .n b{display:block}
+.app button{padding:.35rem .8rem;border-radius:2rem;border:2px solid var(--line);background:none}
+.lb{display:flex;align-items:center;gap:.6rem;margin:.45rem 0}
+.lb span:first-child{width:8.2rem;font-weight:600;font-size:.92rem}
+.lb .bar{flex:1;height:.7rem}.lb .bar i{background:var(--acc)}
+.lb.me span:first-child{color:var(--ok)}.lb.me .bar i{background:var(--ok)}
+.stats{display:flex;gap:.6rem;margin-top:.6rem}
+.stats div{flex:1;text-align:center;background:var(--bg);border-radius:.9rem;padding:.5rem}
+.stats b{display:block;font-size:1.4rem}
+#gate{position:fixed;inset:0;background:rgba(10,18,40,.75);display:none;align-items:center;justify-content:center;padding:1rem;z-index:20}
+#gate.on{display:flex}
+#gate .box{background:var(--card);border:3px solid var(--acc);border-radius:1.6rem;padding:1.3rem;max-width:22rem;width:100%;text-align:center}
+#gate h2{margin:.2rem 0}
+#gate .acts{display:flex;flex-direction:column;gap:.5rem;margin-top:.8rem}
+.ring{width:5rem;height:5rem;margin:.6rem auto;border-radius:50%;background:var(--acc);opacity:.7;animation:br 8s ease-in-out infinite;display:grid;place-items:center;color:var(--on);font-weight:800;font-size:1.6rem}
+@keyframes br{0%,100%{transform:scale(.7)}50%{transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.ring{animation:none}}
+#toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.6rem 1rem;border-radius:2rem;display:none;z-index:30;max-width:90%}
+.boss{border-color:var(--warn)}.boss-bar i{background:linear-gradient(90deg,var(--warn),#ff4fa3)}
+#gate input{font:inherit;padding:.5rem;border:2px solid var(--line);border-radius:.8rem;background:var(--bg);color:var(--ink)}
+#gate .box{max-height:92vh;overflow:auto}
+.cf{position:fixed;top:-2rem;font-size:1.6rem;animation:fall 1.7s linear forwards;pointer-events:none;z-index:40}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@keyframes bob{50%{transform:translateY(-7px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){#owl{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg id="owl" viewBox="0 0 100 100" aria-hidden="true">
+<path d="M18 30l10-18 14 12h16l14-12 10 18c6 30-6 62-32 62S12 60 18 30z" fill="#7b8cff"/>
+<ellipse cx="50" cy="66" rx="22" ry="20" fill="#cfd6ff"/>
+<circle cx="35" cy="42" r="12" fill="#fff"/><circle cx="65" cy="42" r="12" fill="#fff"/>
+<circle id="e1" cx="35" cy="43" r="5" fill="#12253f"/><circle id="e2" cx="65" cy="43" r="5" fill="#12253f"/>
+<path d="M44 52l6 9 6-9z" fill="#ffb02e"/>
+<path id="mouth" d="M42 70q8 6 16 0" stroke="#12253f" stroke-width="3" fill="none" stroke-linecap="round"/>
+<text id="hat" x="50" y="26" font-size="30" text-anchor="middle"></text>
+</svg>
+<div><h1>Hoot</h1><p id="say"></p><p id="lvl" class="small" style="margin:.2rem 0 0;font-weight:700"></p></div>
+</header>
+
+<section class="card quote"><p id="q"></p><button id="nq">Another one ✨</button></section>
+
+<section class="card boss"><h2>👹 The Scroll Goblin <span class="small" id="bhp"></span></h2><div class="bar boss-bar" aria-hidden="true"><i id="bb"></i></div><p class="small" id="bt" style="margin:.4rem 0 0"></p></section>
+
+<section class="card">
+<h2>📖 Reading today</h2>
+<div class="big" id="clock">00:00</div>
+<div class="bar" aria-hidden="true"><i id="pb"></i></div>
+<p class="small" id="goalt" style="margin:.4rem 0 0"></p>
+<div class="row center"><button class="btn" id="rd">Start reading</button><button class="btn alt" id="demo">+10 min (demo)</button></div>
+<div class="stats"><div><b id="cr">0</b><span class="small">credit min</span></div><div><b id="tr">0</b><span class="small">tried to open</span></div><div><b id="rs">0</b><span class="small">resisted 💪</span></div></div>
+</section>
+
+<section class="card">
+<h2>🔒 Distracting apps</h2>
+<p class="small" style="margin:0 0 .4rem">Lock an app, then press Open to see what Hoot does.</p>
+<div id="apps"></div>
+</section>
+
+<section class="card">
+<h2>🏆 Reading arena</h2><p class="small" id="wd" style="margin:0 0 .4rem"></p>
+<div id="lb"></div>
+<p class="small">Demo readers from around the world. Only minutes read are shared, never which apps you use.</p>
+<p style="margin:.5rem 0 0"><button class="btn alt" id="cp">📤 Copy my reading card</button></p>
+</section>
+<section class="card"><h2>🎁 Sticker shelf <span class="small" id="bc"></span></h2><div id="bg" class="small"></div></section>
+</main>
+
+<div id="gate" role="alertdialog" aria-modal="true" aria-labelledby="gt"><div class="box">
+<h2 id="gt"></h2><p id="gm" class="small"></p>
+<div id="dare"></div>
+<div class="acts">
+<button class="btn" id="g1"></button>
+<button class="btn alt" id="g2"></button>
+<button class="btn alt" id="g3">Beg Hoot for mercy 🙏</button>
+<button class="btn alt" id="g4">Give up (Goblin +10 HP) 😈</button>
+</div>
+<p id="gf" class="small" style="min-height:1.3em"></p>
+</div></div>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+var KEY="hoot-v1",GOAL=30,$=function(i){return document.getElementById(i)};
+function dk(){return new Date().toLocaleDateString("en-CA")}
+var S={day:dk(),read:0,spent:0,tries:0,res:0,life:0,heal:0,badges:[],locked:{ig:true,yt:true,tt:true,gm:false}},BOSS=45;
+try{var r=localStorage.getItem(KEY);if(r){var p=JSON.parse(r);if(p){S.badges=p.badges||[];S.life=p.life||0;if(p.day===dk())for(var k in p)S[k]=p[k];else S.life+=Math.floor((p.read||0)/60)}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var APPS=[{id:"ig",n:"Instagram",e:"📸"},{id:"yt",n:"YouTube",e:"▶️"},{id:"tt",n:"TikTok",e:"🎵"},{id:"gm",n:"Mobile games",e:"🎮"}];
+var FR=[["Captain Page",52],["Sir Scrolls",38],["Zoya",24],["Nap Ninja",11]];
+var LV=[[0,"Sleepy Egg","🥚"],[20,"Baby Chick","🧢"],[60,"Page Owl","🎩"],[150,"Wizard Owl","🧙"],[300,"Legend Owl","👑"]];
+var BG=["🦆 Duck of Discipline","🍕 Pizza Earned","🦄 Unicorn of Focus","🧃 Juice Box Genius","🐸 Frog Who Did Not Scroll","🪩 Disco Brain"];
+var Q=["Small pages, big minds.","You don’t need more time. You need fewer taps.","Every page you read is a vote for the person you want to be.","The scroll will still be there. Your focus won’t, if you spend it.","Be bored on purpose. Good ideas live there.","Ten minutes of reading beats an hour of wondering.","Discipline is just kindness to your future self.","Close the app. Open the book. 📖","A quiet mind is a superpower.","Start before you feel ready."];
+var TOUGH=["Urge to scroll? Breathe. It passes in about ninety seconds.","You came back to read. That already counts as a win. 💪","Cravings fade. Pages stay with you."];
+var FRQ=["Hoot: Nice try. Read two pages first. 📖","Hoot: I saw that tap. Go read! 😤","Hoot: Mercy denied. Mercy is for people who finished a chapter.","Scroll Goblin: Ooh yes, open it. I’m SO hungry. 😈"];
+var run=null,t0=0,tick=null;
+function mins(){return Math.floor(S.read/60)}
+function credit(){return Math.max(0,mins()-S.spent)}
+function fmt(s){var m=Math.floor(s/60),x=s%60;return(m<10?"0":"")+m+":"+(x<10?"0":"")+x}
+function toast(t){var e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display="none"},2600)}
+function mood(){
+  var m=mins(),mo="M42 70q8 6 16 0",msg;
+  if(run){msg="Shhh… Hoot is reading with you. 🌙"}
+  else if(m>=GOAL){msg="Goal smashed! Hoot is so proud. ✨"}
+  else if(S.tries>S.res+1){msg="Hoot noticed some sneaky tapping… 👀";mo="M42 74q8-5 16 0"}
+  else if(m>0){msg=(GOAL-m)+" more minutes to today’s goal."}
+  else{msg="Read first, scroll later. Deal?"}
+  $("say").textContent=msg;$("mouth").setAttribute("d",mo);
+}
+function draw(){
+  var m=mins();$("clock").textContent=fmt(S.read);
+  $("pb").style.width=Math.min(100,m/GOAL*100)+"%";
+  $("goalt").textContent=m+" / "+GOAL+" min goal";
+  $("cr").textContent=credit();$("tr").textContent=S.tries;$("rs").textContent=S.res;
+  $("rd").textContent=run?"Stop reading":"Start reading";
+  var a=$("apps");a.innerHTML="";
+  APPS.forEach(function(x){
+    var d=document.createElement("div");d.className="app";
+    d.innerHTML='<span style="font-size:1.6rem">'+x.e+'</span><div class="n"><b>'+x.n+'</b><span class="small">'+(S.locked[x.id]?"🔒 locked":"open")+'</span></div>';
+    var o=document.createElement("button");o.textContent="Open";o.onclick=function(){openApp(x)};
+    var l=document.createElement("button");l.textContent=S.locked[x.id]?"Unlock":"Lock";l.setAttribute("aria-label",(S.locked[x.id]?"Remove lock on ":"Lock ")+x.n);
+    l.onclick=function(){S.locked[x.id]=!S.locked[x.id];save();draw()};
+    d.appendChild(o);d.appendChild(l);a.appendChild(d);
+  });
+  var list=FR.concat([["You",m]]).sort(function(x,y){return y[1]-x[1]}),mx=Math.max.apply(null,list.map(function(x){return x[1]}))||1,lb=$("lb");lb.innerHTML="";
+  list.forEach(function(x,i){var d=document.createElement("div");d.className="lb"+(x[0]==="You"?" me":"");
+    d.innerHTML="<span>"+(i===0?"🥇 ":i===1?"🥈 ":i===2?"🥉 ":"")+x[0]+'</span><div class="bar"><i style="width:'+(x[1]/mx*100)+'%"></i></div><span class="small">'+x[1]+"m</span>";lb.appendChild(d)});
+  extras();mood();
+}
+function newQ(){var pool=S.tries>2?TOUGH.concat(Q):Q;$("q").textContent="“"+pool[Math.floor(Math.random()*pool.length)]+"”"}
+$("nq").onclick=newQ;
+$("rd").onclick=function(){
+  if(run){run=false;clearInterval(tick);save();draw();toast("Nice session! "+credit()+" credit min banked.");return}
+  run=true;tick=setInterval(function(){S.read++;if(S.read%5===0)save();draw()},1000);draw();
+};
+$("demo").onclick=function(){S.read+=600;save();draw()};
+$("cp").onclick=function(){
+  var t="📖 I read "+mins()+" min today on Hoot and resisted "+S.res+" distracting app"+(S.res===1?"":"s")+". Beat that!";
+  try{navigator.clipboard.writeText(t).then(function(){toast("Copied! Paste it to your friends.")},function(){toast(t)})}catch(e){toast(t)}
+};
+var cd=null,cur=null;
+function openApp(x){
+  if(!S.locked[x.id]){toast(x.n+" opened (demo). Hoot is watching. 👀");return}
+  S.tries++;save();cur=x;
+  $("gt").textContent=x.n+" is locked 🔒";
+  $("gm").textContent="Pass Hoot’s silly dare to continue:";
+  $("gf").textContent="";dare();
+  var c=credit();
+  $("g1").textContent="Spend 5 credit min ("+c+" left)";
+  $("g2").textContent="Go read instead 📖";
+  $("g1").disabled=true;$("g3").disabled=true;$("g4").disabled=true;
+  $("gate").classList.add("on");$("g2").focus();
+
+  draw();
+}
+function shut(){clearInterval(cd);$("gate").classList.remove("on");cur=null}
+$("g1").onclick=function(){if(!cur||credit()<5)return;S.spent+=5;save();var n=cur.n;shut();draw();toast("Unlocked "+n+" for 5 min (demo). Enjoy!")};
+$("g2").onclick=function(){S.res++;save();shut();newQ();draw();confetti();toast("Resisted! +1 💪")};
+$("g3").onclick=function(){$("gf").textContent=FRQ[Math.floor(Math.random()*FRQ.length)]};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&cur)$("g2").click()});
+$("g4").onclick=function(){if(!cur)return;S.heal+=10;save();var n=cur.n;shut();draw();toast("You gave up. The Goblin feasts on "+n+". 😈")};
+function confetti(){try{if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;var E=["🦉","📖","✨","💥","🍕"];for(var i=0;i<24;i++){var s=document.createElement("span");s.className="cf";s.textContent=E[i%5];s.style.left=Math.random()*95+"%";s.style.animationDelay=Math.random()*.4+"s";document.body.appendChild(s);setTimeout(function(x){x.remove()},2300,s)}}catch(e){}}
+function dare(){
+  var D=$("dare"),ty=Math.floor(Math.random()*3),ans;D.innerHTML="";
+  function win(){D.innerHTML='<p style="font-size:1.3rem;margin:.6rem 0">✅ Dare done! Hoot is impressed.</p>';$("gf").textContent="";$("g1").disabled=credit()<5;$("g3").disabled=false;$("g4").disabled=false;confetti()}
+  if(ty===2){var n=0;D.innerHTML='<p><b>Catch the sneaky owl 5 times!</b> <span id="dn">0/5</span></p><div style="position:relative;height:7rem;background:var(--bg);border-radius:1rem;overflow:hidden"><button id="dc" style="position:absolute;font-size:2rem;background:none;border:0;left:40%;top:30%" aria-label="Catch the owl">🦉</button></div>';
+    $("dc").onclick=function(){n++;$("dn").textContent=n+"/5";if(n>=5){win();return}this.style.left=Math.random()*78+"%";this.style.top=Math.random()*60+"%"};return}
+  var q;
+  if(ty===0){var T=["She sells seashells by the seashore","Peter Piper picked a peck of pickled peppers","Red lorry yellow lorry"];ans=T[Math.floor(Math.random()*3)];q="Type this tongue twister:<br>“"+ans+"”"}
+  else{var a=7+Math.floor(Math.random()*8),b=3+Math.floor(Math.random()*7),c=Math.floor(Math.random()*20);ans=String(a*b+c);q="Quick brain wake-up:<br>"+a+" × "+b+" + "+c+" = ?"}
+  D.innerHTML='<p><b>'+q+'</b></p><input id="di" type="text" style="width:100%" autocomplete="off" aria-label="Your answer"><button class="btn" id="dg" style="margin-top:.5rem">Check</button>';
+  $("dg").onclick=function(){if($("di").value.trim().toLowerCase()===ans.toLowerCase())win();else $("gf").textContent="Hoot snorts. Try again! 🦉"};
+}
+function extras(){
+  var m=mins(),tot=S.life+m,L=0,i;
+  for(i=0;i<LV.length;i++)if(tot>=LV[i][0])L=i;
+  var nx=LV[L+1];
+  $("lvl").textContent="Level "+(L+1)+": "+LV[L][1]+(nx?" · "+(nx[0]-tot)+" min to "+nx[1]:" · max level!");
+  $("hat").textContent=LV[L][2];
+  var hp=Math.max(0,Math.min(BOSS,BOSS-m+S.heal));
+  $("bb").style.width=hp/BOSS*100+"%";$("bhp").textContent=hp+" / "+BOSS+" HP";
+  $("bt").textContent=hp===0?"The Goblin is defeated! It wails and runs away. 🏆":run?"Every minute you read is a hit. Pow! 💥":"It feeds on scrolling. Read to fight back.";
+  if(hp===0&&S.badges.indexOf("🗡️ Goblin Slayer")<0){S.badges.push("🗡️ Goblin Slayer");save();confetti()}
+  if(m>=GOAL&&!S.egg){S.egg=1;var b=BG[Math.floor(Math.random()*BG.length)];S.badges.push(b);save();confetti();toast("Goal reached! Mystery egg cracked: "+b)}
+  $("bc").textContent=S.badges.length+" collected";
+  $("bg").textContent=S.badges.length?S.badges.join("  ·  "):"Reach your goal to crack a mystery egg 🥚";
+  $("wd").textContent="🌍 "+(3200+(new Date().getMinutes()*13)%500)+" strangers reading now · you beat "+Math.min(99,Math.round(m*2.5))+"% of them today";
+}
+newQ();draw();
+})();
+</script>
+</body>
+</html>
